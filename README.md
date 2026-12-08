@@ -35,3 +35,5 @@ Preview at http://localhost:8000/. The build uses the checked-in edition offline
 
 The Pages workflow refreshes on main pushes, manual runs and UTC cron `43 * * * *`. Run `python3 scripts/collect.py` before building to refresh locally. The separate schedule guard and CoolCode watchdog cover pages.yml. Update their registrations and the hub documentation if the schedule or paths change. Inspect data/status.json for the actual check time.
 The workflow commits validated history with the GitHub Actions bot identity before deploying. Pull main before editing.
+
+When at least two timed estimates are usable, bars show predicted duration from the reported start. The first and last timed forecasts give the net shift. Use Data Drawer for sampled totals.

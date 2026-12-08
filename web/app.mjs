@@ -173,6 +173,7 @@ Promise.all([
             " customers when last seen " +
             fmt(r.last),
         ),
+        ...forecastChart(r),
         el("h3", "Forecast history · source clock"),
         table(
           ["First seen", "Expected return"],
@@ -249,3 +250,33 @@ Promise.all([
     document.body.id = "ready";
   })
   .catch(fail);
+
+function forecastChart(r) {
+  const start = M.eastern(r.start);
+  const times = r.history
+    .map(([v, x]) => [v, (M.eastern(x) - start) / 3600000])
+    .filter(([, h]) => Number.isFinite(h) && h >= 0);
+  if (times.length < 2) return [];
+  let max = Math.max(...times.map((x) => x[1])),
+    delta = Math.round((times.at(-1)[1] - times[0][1]) * 60);
+  return [
+    el("h3", "Predicted hours from the outage start"),
+    el(
+      "p",
+      delta === 0
+        ? "First and latest timed estimates agree."
+        : "The latest timed estimate moved " +
+            num(Math.abs(delta)) +
+            " minutes " +
+            (delta > 0 ? "later" : "earlier") +
+            " than the first one.",
+    ),
+    ...times.map(([v, h]) =>
+      bar(M.iso(v).slice(5, 16).replace("T", " "), h, max, h.toFixed(2) + " h"),
+    ),
+    el(
+      "small",
+      "Labels show when each estimate was first observed. Only usable Eastern times are plotted.",
+    ),
+  ];
+}
