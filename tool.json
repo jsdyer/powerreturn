@@ -1,16 +1,27 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "powerreturn",
+  "title": "Power Return",
+  "description": "Follow sampled Hydro-Québec estimates as they change. Enter a confirmed return time to see how early or late each forecast was.",
+  "category": "explorers",
+  "tags": [
+    "electricity",
+    "outage",
+    "power",
+    "restoration",
+    "forecasts",
+    "estimates",
+    "Hydro",
+    "Québec",
+    "utility",
+    "history"
+  ],
+  "icon": "activity",
+  "url": "/powerreturn/",
+  "source": "https://github.com/jsdyer/powerreturn",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "mixed",
+    "detail": "Hourly checks sample Hydro-Québec outage estimates. You supply the actual return time locally."
   }
 }

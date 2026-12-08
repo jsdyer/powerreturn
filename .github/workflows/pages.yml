@@ -3,19 +3,26 @@ on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: '43 * * * *'
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: archive-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   build:
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     outputs:
       publish: ${{ steps.identity.outputs.publish }}
     steps:
       - uses: actions/checkout@v7
         with:
-          persist-credentials: false
+          persist-credentials: ${{ github.event_name != 'pull_request' }}
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -28,6 +35,12 @@ jobs:
         run: python3 -m unittest discover -s tests -v
       - name: Build the static application
         run: python3 scripts/build.py
+      - name: Refresh official records
+        if: github.event_name != 'pull_request'
+        run: |
+          python3 -m pip install -r scripts/requirements.txt
+          python3 scripts/collect.py
+          python3 scripts/build.py
       - name: Check whether the tool has been initialized
         id: identity
         env:
@@ -43,9 +56,19 @@ jobs:
       - name: Install browser test dependencies
         run: |
           python3 -m pip install -r tests/browser-requirements.txt
-          python3 -m playwright install --with-deps chromium
+          command -v google-chrome || python3 -m playwright install --with-deps chromium
       - name: Check application in a browser
         run: python3 tests/browser_smoke.py
+      - name: Preserve checked history
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add web/data
+          if ! git diff --cached --quiet; then
+            git commit -m 'Preserve observed history'
+            git push origin HEAD:main
+          fi
       - name: Save browser screenshots
         if: always()
         uses: actions/upload-artifact@v7

@@ -1,0 +1,6 @@
+{
+  "feed": "https://pannes.hydroquebec.com/pannes/donnees/v3_0/",
+  "days": 90,
+  "displayLimit": 120,
+  "zone": "America/Toronto"
+}
