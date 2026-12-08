@@ -18,6 +18,10 @@ import {
 } from "./ui.mjs";
 import * as M from "./model.mjs";
 
+function count(n, noun, plural = noun + "s") {
+  return num(n) + " " + (n === 1 ? noun : plural);
+}
+
 function compare(rows, actual, box) {
   box.replaceChildren(
     table(
@@ -34,8 +38,8 @@ function compare(rows, actual, box) {
       "Mean absolute difference · " +
         mae.toFixed(1) +
         " minutes across " +
-        rows.length +
-        " estimates for this outage.",
+        count(rows.length, "estimate") +
+        " for this outage.",
     ),
   );
 }
@@ -108,12 +112,12 @@ Promise.all([
       id = r?.id || "";
       state({ id });
       $("compare").disabled = !r;
-      $("count").textContent = num(hits.length) + " saved matches";
+      $("count").textContent = count(hits.length, "saved match", "saved matches");
       $("more").hidden = limit >= hits.length;
       $("list").replaceChildren(
         ...hits.slice(0, limit).map((x) => {
           let b = btn(
-            "Near " + x.place.name + " · " + num(x.customers) + " customers",
+            "Near " + x.place.name + " · " + count(x.customers, "customer"),
             () => {
               id = x.id;
               draw();
@@ -169,8 +173,8 @@ Promise.all([
           "Started " +
             r.start.replace("T", " ") +
             " · " +
-            num(r.customers) +
-            " customers when last seen " +
+            count(r.customers, "customer") +
+            " when last seen " +
             fmt(r.last),
         ),
         ...forecastChart(r),
@@ -265,9 +269,9 @@ function forecastChart(r) {
       "p",
       delta === 0
         ? "First and latest timed estimates agree."
-        : "The latest timed estimate moved " +
-            num(Math.abs(delta)) +
-            " minutes " +
+        : "The latest timed estimate is " +
+            count(Math.abs(delta), "minute") +
+            " " +
             (delta > 0 ? "later" : "earlier") +
             " than the first one.",
     ),
